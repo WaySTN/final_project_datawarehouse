@@ -1,0 +1,11 @@
+{
+  "engineRunConfiguration": {
+    "Local": {
+      "safe_mode": false
+    }
+  },
+  "name": "local",
+  "description": "Local workflow run configuration for Kit C Perpustakaan",
+  "executionInfoLocationName": "",
+  "defaultSelection": true
+}

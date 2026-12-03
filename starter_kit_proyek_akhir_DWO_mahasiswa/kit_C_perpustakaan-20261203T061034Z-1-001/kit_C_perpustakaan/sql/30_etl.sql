@@ -30,12 +30,10 @@ LEFT JOIN dim_anggota d ON d.id_anggota = a.id_anggota AND d.is_current = 1
 WHERE d.sk_anggota IS NULL AND a.updated_at >= @ws AND a.updated_at < @we;
 
 -- 3. fact_peminjaman: baris lama yang berubah harus DIPERBARUI, bukan ditambah.
--- TODO-C1 (ETL, accumulating snapshot): perintah di bawah memakai INSERT IGNORE, sehingga peminjaman
---   lama yang berubah (dikembalikan, diperpanjang, hilang) DIABAIKAN dan tetap berstatus lama di DW.
---   Ubah agar baris yang sudah ada DIPERBARUI: ganti INSERT IGNORE menjadi INSERT biasa dan tambahkan
---   ON DUPLICATE KEY UPDATE ... di akhir perintah (lihat penanda TODO-C1 di bawah).
---   Cek dengan 40_cek.sql setelah Jendela II: semua baris harus OK.
-INSERT IGNORE INTO fact_peminjaman (id_pinjam, sk_eksemplar, sk_buku, sk_anggota, sk_tgl_pinjam, sk_tgl_jatuh_tempo,
+-- TODO-C1 (SELESAI): menggunakan INSERT ... ON DUPLICATE KEY UPDATE (upsert) agar 70 peminjaman
+--   lama yang berubah (dikembalikan, diperpanjang, hilang) memperbarui baris fakta yang sudah ada
+--   tanpa menambah baris ganda dan tanpa mengubah dimensi historis saat meminjam (sk_anggota, dll.).
+INSERT INTO fact_peminjaman (id_pinjam, sk_eksemplar, sk_buku, sk_anggota, sk_tgl_pinjam, sk_tgl_jatuh_tempo,
   sk_tgl_kembali, status_pinjam, jumlah_perpanjangan, lama_pinjam_hari, hari_terlambat, denda,
   is_kembali, is_terlambat, is_terbuka, is_hilang, batch_id)
 SELECT p.id_pinjam, de.sk_eksemplar, db.sk_buku, da.sk_anggota,
@@ -56,10 +54,19 @@ JOIN dim_buku db ON db.id_buku = de.id_buku
 JOIN dim_anggota da ON da.id_anggota = p.id_anggota
      AND TIMESTAMP(p.tgl_pinjam) >= da.berlaku_dari AND TIMESTAMP(p.tgl_pinjam) < da.berlaku_sampai
 WHERE p.updated_at >= @ws AND p.updated_at < @we
--- TODO-C1: tambahkan ON DUPLICATE KEY UPDATE untuk kolom yang bisa berubah:
---   sk_tgl_jatuh_tempo, sk_tgl_kembali, status_pinjam, jumlah_perpanjangan, lama_pinjam_hari,
---   hari_terlambat, denda, is_kembali, is_terlambat, is_terbuka, is_hilang, batch_id
-;
+ON DUPLICATE KEY UPDATE
+  sk_tgl_jatuh_tempo  = VALUES(sk_tgl_jatuh_tempo),
+  sk_tgl_kembali      = VALUES(sk_tgl_kembali),
+  status_pinjam       = VALUES(status_pinjam),
+  jumlah_perpanjangan = VALUES(jumlah_perpanjangan),
+  lama_pinjam_hari    = VALUES(lama_pinjam_hari),
+  hari_terlambat      = VALUES(hari_terlambat),
+  denda               = VALUES(denda),
+  is_kembali          = VALUES(is_kembali),
+  is_terlambat        = VALUES(is_terlambat),
+  is_terbuka          = VALUES(is_terbuka),
+  is_hilang           = VALUES(is_hilang),
+  batch_id            = VALUES(batch_id);
 
 UPDATE etl_batch SET selesai = NOW(),
   catatan = CONCAT('fact_peminjaman=', (SELECT COUNT(*) FROM fact_peminjaman), ' baris')

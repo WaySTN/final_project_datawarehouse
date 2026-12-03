@@ -16,8 +16,8 @@ window.DASH = {
     { label: 'Masih dipinjam', measure: 'peminjaman.masih_dipinjam', fmt: 'int', note: 'belum kembali' },
     { label: 'Rata-rata lama pinjam', measure: 'peminjaman.rata_lama_pinjam', fmt: 'hari', note: 'yang sudah kembali' },
     { label: 'Total denda', measure: 'peminjaman.total_denda', fmt: 'rp' },
-    // TODO-C3a (dashboard): setelah TODO-C2 selesai, tambahkan KPI "Pengembalian terlambat"
-    //   dengan measure 'peminjaman.persen_terlambat' dan fmt 'pct'.
+    // TODO-C3a (SELESAI): KPI Pengembalian terlambat memakai measure non-aditif persen_terlambat
+    { label: 'Pengembalian terlambat', measure: 'peminjaman.persen_terlambat', fmt: 'pct', note: 'dari yang sudah kembali' },
   ],
   charts: [
     { id: 'c1', title: 'Peminjaman per bulan per lokasi', type: 'line', wide: true, granularity: 'month',
@@ -26,7 +26,8 @@ window.DASH = {
       measure: 'peminjaman.jumlah_peminjaman', dimension: 'buku.subjek', fmt: 'int', drillTo: 'c3' },
     { id: 'c3', title: 'Judul', type: 'barh', measure: 'peminjaman.jumlah_peminjaman', dimension: 'buku.judul', fmt: 'int',
       limit: 10, drillFrom: { chart: 'c2', member: 'buku.subjek' } },
-    // TODO-C3b (dashboard): tambahkan grafik batang "Peminjaman per prodi (10 teratas)" (wide: true)
-    //   dengan measure 'peminjaman.jumlah_peminjaman', dimension 'anggota.prodi', limit: 10.
+    // TODO-C3b (SELESAI): grafik batang Peminjaman per prodi (10 teratas)
+    { id: 'c4', title: 'Peminjaman per prodi (10 teratas)', type: 'barh', wide: true,
+      measure: 'peminjaman.jumlah_peminjaman', dimension: 'anggota.prodi', fmt: 'int', limit: 10 },
   ],
 };

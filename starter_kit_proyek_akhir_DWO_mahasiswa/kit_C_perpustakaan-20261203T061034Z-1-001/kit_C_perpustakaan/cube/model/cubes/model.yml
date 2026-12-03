@@ -55,8 +55,11 @@ cubes:
         title: Rata-rata lama pinjam (hari, yang sudah kembali)
         sql: "{total_lama_pinjam} / NULLIF({jumlah_kembali}, 0)"
         type: number
-# TODO-C2 (Cube): tambahkan measure non-aditif "persen_terlambat"
-#   = 100 × jumlah_terlambat / jumlah_kembali (type: number, lihat contoh rata_lama_pinjam di atas).
+      # TODO-C2 (SELESAI): measure non-aditif persen_terlambat = 100 * jumlah_terlambat / jumlah_kembali
+      - name: persen_terlambat
+        title: Pengembalian terlambat (%)
+        sql: "100.0 * {jumlah_terlambat} / NULLIF({jumlah_kembali}, 0)"
+        type: number
 
   - name: tgl_pinjam
     sql_table: dim_tanggal
