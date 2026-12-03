@@ -1,0 +1,5 @@
+.env
+node_modules/
+.cubestore/
+.DS_Store
+Thumbs.db

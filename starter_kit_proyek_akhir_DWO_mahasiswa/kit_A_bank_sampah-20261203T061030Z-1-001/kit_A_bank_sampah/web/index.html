@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard DWO</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="judul">Dashboard</h1>
+    <p class="sub"><span id="subjudul"></span> · sumber: Cube Core · <span class="sim">DATA SIMULASI</span></p>
+  </div>
+  <div class="filters" id="filters"></div>
+</header>
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section class="grid" id="charts"></section>
+</main>
+<footer>Semua angka dihitung oleh model Cube; halaman ini hanya menampilkan. Ubah isi dashboard di <code>config.js</code>.</footer>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

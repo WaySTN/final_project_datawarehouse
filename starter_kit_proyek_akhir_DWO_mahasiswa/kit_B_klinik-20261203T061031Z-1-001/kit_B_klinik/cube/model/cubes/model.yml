@@ -1,0 +1,135 @@
+# Model Cube Kasus B — Klinik Pratama (membaca klinik_dw)
+cubes:
+  - name: pemakaian
+    sql_table: fact_pemakaian_obat
+    joins:
+      - name: obat
+        relationship: many_to_one
+        sql: "{CUBE}.sk_obat = {obat}.sk_obat"
+      - name: pasien
+        relationship: many_to_one
+        sql: "{CUBE}.sk_pasien = {pasien}.sk_pasien"
+      - name: klinik
+        relationship: many_to_one
+        sql: "{CUBE}.sk_klinik = {klinik}.sk_klinik"
+    dimensions:
+      - name: id_resep_detail
+        sql: id_resep_detail
+        type: number
+        primary_key: true
+      - name: waktu
+        sql: waktu
+        type: time
+      - name: poli
+        sql: poli
+        type: string
+    measures:
+      - name: total_nilai
+        title: Nilai obat keluar (Rp)
+        sql: nilai
+        type: sum
+      - name: total_qty
+        sql: qty
+        type: sum
+      - name: jumlah_kunjungan
+        sql: id_kunjungan
+        type: count_distinct
+
+  - name: stok
+    sql_table: fact_stok_harian
+    joins:
+      - name: tanggal
+        relationship: many_to_one
+        sql: "{CUBE}.sk_tanggal = {tanggal}.sk_tanggal"
+      - name: obat
+        relationship: many_to_one
+        sql: "{CUBE}.sk_obat = {obat}.sk_obat"
+      - name: klinik
+        relationship: many_to_one
+        sql: "{CUBE}.sk_klinik = {klinik}.sk_klinik"
+    dimensions:
+      - name: kunci
+        sql: "CONCAT({CUBE}.sk_tanggal, '-', {CUBE}.id_obat, '-', {CUBE}.sk_klinik)"
+        type: string
+        primary_key: true
+      - name: waktu
+        sql: "{tanggal.tanggal}"
+        type: time
+    measures:
+      - name: total_stok_akhir
+        title: Total stok akhir (hanya untuk SATU tanggal)
+        description: Semi-aditif. Boleh dijumlah antar obat/klinik pada tanggal yang sama, jangan antar hari.
+        sql: stok_akhir
+        type: sum
+      - name: jumlah_hari
+        sql: "{CUBE}.sk_tanggal"
+        type: count_distinct
+      - name: kejadian_di_bawah_minimum
+        title: Hari-obat di bawah stok minimum
+        sql: di_bawah_minimum
+        type: sum
+      - name: qty_kadaluarsa
+        sql: qty_kadaluarsa
+        type: sum
+# TODO-B2 (Cube): stok bersifat semi-aditif. Tambahkan measure "rata_stok_harian"
+#   = total_stok_akhir / jumlah_hari (type: number). Dengan begitu stok untuk satu bulan dihitung
+#   sebagai rata-rata per hari, bukan dijumlah 30 hari.
+
+  - name: tanggal
+    sql_table: dim_tanggal
+    dimensions:
+      - name: sk_tanggal
+        sql: sk_tanggal
+        type: number
+        primary_key: true
+      - name: tanggal
+        sql: tanggal
+        type: time
+
+  - name: obat
+    sql_table: dim_obat
+    dimensions:
+      - name: sk_obat
+        sql: sk_obat
+        type: number
+        primary_key: true
+      - name: kelas_terapi
+        sql: kelas_terapi
+        type: string
+      - name: nama_obat
+        sql: nama_obat
+        type: string
+      - name: golongan
+        sql: golongan
+        type: string
+    hierarchies:
+      - name: kelas_obat
+        levels: [kelas_terapi, nama_obat]
+
+  - name: pasien
+    sql_table: dim_pasien
+    dimensions:
+      - name: sk_pasien
+        sql: sk_pasien
+        type: number
+        primary_key: true
+      - name: kelompok_umur
+        sql: kelompok_umur
+        type: string
+      - name: jenis_kelamin
+        sql: jenis_kelamin
+        type: string
+      - name: jenis_pembayaran
+        sql: jenis_pembayaran
+        type: string
+
+  - name: klinik
+    sql_table: dim_klinik
+    dimensions:
+      - name: sk_klinik
+        sql: sk_klinik
+        type: number
+        primary_key: true
+      - name: nama_klinik
+        sql: nama_klinik
+        type: string

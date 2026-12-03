@@ -1,0 +1,141 @@
+# Model Cube Kasus C — Perpustakaan (membaca perpus_dw)
+cubes:
+  - name: peminjaman
+    sql_table: fact_peminjaman
+    joins:
+      - name: tgl_pinjam
+        relationship: many_to_one
+        sql: "{CUBE}.sk_tgl_pinjam = {tgl_pinjam}.sk_tanggal"
+      - name: tgl_kembali
+        relationship: many_to_one
+        sql: "{CUBE}.sk_tgl_kembali = {tgl_kembali}.sk_tanggal"
+      - name: anggota
+        relationship: many_to_one
+        sql: "{CUBE}.sk_anggota = {anggota}.sk_anggota"
+      - name: buku
+        relationship: many_to_one
+        sql: "{CUBE}.sk_buku = {buku}.sk_buku"
+      - name: eksemplar
+        relationship: many_to_one
+        sql: "{CUBE}.sk_eksemplar = {eksemplar}.sk_eksemplar"
+    dimensions:
+      - name: id_pinjam
+        sql: id_pinjam
+        type: number
+        primary_key: true
+      - name: waktu_pinjam
+        sql: "{tgl_pinjam.tanggal}"
+        type: time
+      - name: status_pinjam
+        sql: status_pinjam
+        type: string
+    measures:
+      - name: jumlah_peminjaman
+        sql: jumlah_pinjam
+        type: sum
+      - name: jumlah_kembali
+        sql: is_kembali
+        type: sum
+      - name: jumlah_terlambat
+        sql: is_terlambat
+        type: sum
+      - name: masih_dipinjam
+        sql: is_terbuka
+        type: sum
+      - name: hilang
+        sql: is_hilang
+        type: sum
+      - name: total_denda
+        sql: denda
+        type: sum
+      - name: total_lama_pinjam
+        sql: lama_pinjam_hari
+        type: sum
+      - name: rata_lama_pinjam
+        title: Rata-rata lama pinjam (hari, yang sudah kembali)
+        sql: "{total_lama_pinjam} / NULLIF({jumlah_kembali}, 0)"
+        type: number
+# TODO-C2 (Cube): tambahkan measure non-aditif "persen_terlambat"
+#   = 100 × jumlah_terlambat / jumlah_kembali (type: number, lihat contoh rata_lama_pinjam di atas).
+
+  - name: tgl_pinjam
+    sql_table: dim_tanggal
+    dimensions:
+      - name: sk_tanggal
+        sql: sk_tanggal
+        type: number
+        primary_key: true
+      - name: tanggal
+        sql: tanggal
+        type: time
+      - name: nama_hari
+        sql: nama_hari
+        type: string
+
+  - name: tgl_kembali
+    sql_table: dim_tanggal
+    dimensions:
+      - name: sk_tanggal
+        sql: sk_tanggal
+        type: number
+        primary_key: true
+      - name: tanggal
+        sql: tanggal
+        type: time
+      - name: jenis_hari
+        sql: jenis_hari
+        type: string
+
+  - name: anggota
+    sql_table: dim_anggota
+    dimensions:
+      - name: sk_anggota
+        sql: sk_anggota
+        type: number
+        primary_key: true
+      - name: jenis_anggota
+        sql: jenis_anggota
+        type: string
+      - name: fakultas
+        sql: fakultas
+        type: string
+      - name: prodi
+        sql: prodi
+        type: string
+      - name: status_anggota
+        sql: status_anggota
+        type: string
+    hierarchies:
+      - name: fakultas_prodi
+        levels: [fakultas, prodi]
+
+  - name: buku
+    sql_table: dim_buku
+    dimensions:
+      - name: sk_buku
+        sql: sk_buku
+        type: number
+        primary_key: true
+      - name: subjek
+        sql: subjek
+        type: string
+      - name: judul
+        sql: judul
+        type: string
+      - name: bahasa
+        sql: bahasa
+        type: string
+    hierarchies:
+      - name: subjek_judul
+        levels: [subjek, judul]
+
+  - name: eksemplar
+    sql_table: dim_eksemplar
+    dimensions:
+      - name: sk_eksemplar
+        sql: sk_eksemplar
+        type: number
+        primary_key: true
+      - name: lokasi
+        sql: lokasi
+        type: string
