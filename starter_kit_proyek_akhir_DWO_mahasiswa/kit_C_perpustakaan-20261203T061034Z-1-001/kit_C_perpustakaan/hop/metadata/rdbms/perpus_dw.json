@@ -5,7 +5,7 @@
       "pluginId": "MYSQL",
       "accessType": 0,
       "hostname": "127.0.0.1",
-      "password": "",
+      "password": "${ETL_DWO_PASS}",
       "pluginName": "MySQL",
       "port": "3306",
       "attributes": {
@@ -19,7 +19,7 @@
         "EXTRA_OPTION_MYSQL.characterEncoding": "UTF-8"
       },
       "manualUrl": "",
-      "username": "root"
+      "username": "etl_dwo"
     }
   },
   "name": "perpus_dw"

@@ -2,79 +2,119 @@
 <workflow>
   <name>etl_full_load</name>
   <name_sync_with_filename>Y</name_sync_with_filename>
-  <description>Bonus Apache Hop Kasus C (Perpustakaan): menjalankan 20_jendela_full.sql lalu 30_etl.sql ke perpus_dw sebagai pengganti jalankan full.</description>
+  <description>Bonus Apache Hop Kasus C (Perpustakaan — Kelompok 5): menjalankan 20_jendela_full.sql lalu 30_etl.sql ke perpus_dw memakai akun least privilege etl_dwo, lengkap dengan jalur gagal (Tulis log gagal -> Abort) sesuai Modul P11 hal. 34.</description>
   <extended_description/>
   <created_user>-</created_user>
   <modified_user>-</modified_user>
   <created_date>2026/12/03 13:40:00.000</created_date>
-  <modified_date>2026/12/03 13:40:00.000</modified_date>
+  <modified_date>2026/12/04 15:13:00.000</modified_date>
   <created_hop_version>2.20.0</created_hop_version>
   <modified_hop_version>2.20.0</modified_hop_version>
   <workflow_version/>
-  <parameters/>
+  <parameters>
+    <parameter>
+      <name>ETL_DWO_PASS</name>
+      <default_value/>
+      <description>Password akun etl_dwo (kirim via -p ETL_DWO_PASS=... saat menjalankan hop-run)</description>
+    </parameter>
+  </parameters>
   <actions>
     <action>
-      <repeat>N</repeat>
-      <schedulerType>0</schedulerType>
-      <intervalSeconds>0</intervalSeconds>
-      <intervalMinutes>60</intervalMinutes>
-      <DayOfMonth>1</DayOfMonth>
-      <weekDay>1</weekDay>
-      <minutes>0</minutes>
-      <hour>12</hour>
-      <doNotWaitOnFirstExecution>N</doNotWaitOnFirstExecution>
       <name>Start</name>
       <description/>
       <type>SPECIAL</type>
       <attributes/>
-      <xloc>80</xloc>
-      <yloc>208</yloc>
+      <DayOfMonth>1</DayOfMonth>
+      <hour>12</hour>
+      <intervalMinutes>60</intervalMinutes>
+      <intervalSeconds>0</intervalSeconds>
+      <minutes>0</minutes>
+      <repeat>N</repeat>
+      <schedulerType>0</schedulerType>
+      <weekDay>1</weekDay>
       <parallel>N</parallel>
+      <xloc>64</xloc>
+      <yloc>208</yloc>
       <attributes_hac/>
     </action>
     <action>
+      <name>1. Set Jendela Full (20_jendela_full.sql)</name>
+      <description>Mendaftarkan batch FULL LOAD [1900-01-01, 2026-11-01) pada tabel etl_batch</description>
+      <type>SQL</type>
+      <attributes/>
       <sql/>
       <connection>perpus_dw</connection>
       <useVariableSubstitution>N</useVariableSubstitution>
       <sqlfromfile>Y</sqlfromfile>
       <sqlfilename>${PROJECT_HOME}/../sql/20_jendela_full.sql</sqlfilename>
       <sendOneStatement>N</sendOneStatement>
-      <name>1. Set Jendela Full (20_jendela_full.sql)</name>
-      <description>Mendaftarkan batch FULL LOAD (updated_at &lt; 2026-11-01) pada tabel etl_batch</description>
-      <type>SQL</type>
-      <attributes/>
-      <xloc>272</xloc>
-      <yloc>208</yloc>
       <parallel>N</parallel>
+      <xloc>256</xloc>
+      <yloc>208</yloc>
       <attributes_hac/>
     </action>
     <action>
+      <name>2. Jalankan ETL (30_etl.sql)</name>
+      <description>Memuat dimensi (SCD 1 &amp; SCD 2) dan fact_peminjaman (upsert accumulating snapshot)</description>
+      <type>SQL</type>
+      <attributes/>
       <sql/>
       <connection>perpus_dw</connection>
       <useVariableSubstitution>N</useVariableSubstitution>
       <sqlfromfile>Y</sqlfromfile>
       <sqlfilename>${PROJECT_HOME}/../sql/30_etl.sql</sqlfilename>
       <sendOneStatement>N</sendOneStatement>
-      <name>2. Jalankan ETL (30_etl.sql)</name>
-      <description>Memuat dimensi (SCD 1 &amp; SCD 2) dan fact_peminjaman (upsert accumulating snapshot)</description>
-      <type>SQL</type>
-      <attributes/>
+      <parallel>N</parallel>
       <xloc>512</xloc>
       <yloc>208</yloc>
-      <parallel>N</parallel>
       <attributes_hac/>
     </action>
     <action>
-      <loglevel>Basic</loglevel>
-      <logsubject>ETL Full Load Selesai</logsubject>
-      <logmessage>Workflow Apache Hop berhasil menjalankan 20_jendela_full.sql dan 30_etl.sql pada database perpus_dw.</logmessage>
-      <name>3. Selesai</name>
+      <name>3. Tulis log sukses</name>
       <description/>
       <type>WRITE_TO_LOG</type>
       <attributes/>
+      <loglevel>Basic</loglevel>
+      <logsubject>ETL Full Load Selesai</logsubject>
+      <logmessage>Workflow Apache Hop (etl_full_load) berhasil menjalankan 20_jendela_full.sql dan 30_etl.sql pada database perpus_dw menggunakan akun least privilege etl_dwo.</logmessage>
+      <parallel>N</parallel>
       <xloc>736</xloc>
       <yloc>208</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Success</name>
+      <description/>
+      <type>SUCCESS</type>
+      <attributes/>
       <parallel>N</parallel>
+      <xloc>928</xloc>
+      <yloc>208</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Tulis log gagal</name>
+      <description>Jalur gagal sesuai standar Modul DWO P11 hal. 34</description>
+      <type>WRITE_TO_LOG</type>
+      <attributes/>
+      <loglevel>Error</loglevel>
+      <logsubject>ETL Full Load Gagal</logsubject>
+      <logmessage>etl_full_load gagal pada salah satu action SQL; periksa koneksi etl_dwo dan log error di atas.</logmessage>
+      <parallel>N</parallel>
+      <xloc>384</xloc>
+      <yloc>368</yloc>
+      <attributes_hac/>
+    </action>
+    <action>
+      <name>Abort</name>
+      <description>Menghentikan workflow dengan exit code 1</description>
+      <type>ABORT</type>
+      <attributes/>
+      <message>etl_full_load dihentikan karena terjadi galat.</message>
+      <loglevel>Error</loglevel>
+      <parallel>N</parallel>
+      <xloc>624</xloc>
+      <yloc>368</yloc>
       <attributes_hac/>
     </action>
   </actions>
@@ -95,19 +135,47 @@
     </hop>
     <hop>
       <from>2. Jalankan ETL (30_etl.sql)</from>
-      <to>3. Selesai</to>
+      <to>3. Tulis log sukses</to>
       <evaluation>Y</evaluation>
       <unconditional>N</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>3. Tulis log sukses</from>
+      <to>Success</to>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>1. Set Jendela Full (20_jendela_full.sql)</from>
+      <to>Tulis log gagal</to>
+      <evaluation>N</evaluation>
+      <unconditional>N</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>2. Jalankan ETL (30_etl.sql)</from>
+      <to>Tulis log gagal</to>
+      <evaluation>N</evaluation>
+      <unconditional>N</unconditional>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Tulis log gagal</from>
+      <to>Abort</to>
+      <evaluation>Y</evaluation>
+      <unconditional>Y</unconditional>
       <enabled>Y</enabled>
     </hop>
   </hops>
   <notepads>
     <notepad>
-      <note>Bonus Apache Hop — Kasus C (Perpustakaan Kampus)
-Workflow pengganti `jalankan full`:
-1. Menjalankan sql/20_jendela_full.sql pada koneksi MySQL `perpus_dw`
-2. Menjalankan sql/30_etl.sql (dim_buku, dim_eksemplar, dim_anggota SCD 2, fact_peminjaman upsert)
-3. Mencatat log keberhasilan workflow.</note>
+      <note>Bonus Apache Hop — Kasus C Perpustakaan Kampus (Kelompok 5)
+Pengganti `jalankan full` sesuai standar Modul P11 (hal. 16-17, 34-36):
+- Koneksi `perpus_dw` memakai akun least privilege `etl_dwo` (password via parameter ${ETL_DWO_PASS})
+- Jalur sukses (hijau): Start -> 20_jendela_full.sql -> 30_etl.sql -> Tulis log sukses -> Success (exit code 0)
+- Jalur gagal (oranye): Action SQL -> Tulis log gagal -> Abort (exit code 1)</note>
       <markdown>N</markdown>
       <notetype>GENERAL</notetype>
       <fontname>Segoe UI</fontname>
@@ -123,10 +191,10 @@ Workflow pengganti `jalankan full`:
       <bordercolorred>14</bordercolorred>
       <bordercolorgreen>58</bordercolorgreen>
       <bordercolorblue>90</bordercolorblue>
-      <xloc>80</xloc>
-      <yloc>48</yloc>
-      <width>700</width>
-      <height>110</height>
+      <xloc>64</xloc>
+      <yloc>32</yloc>
+      <width>880</width>
+      <height>120</height>
     </notepad>
   </notepads>
   <attributes/>
