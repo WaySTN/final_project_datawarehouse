@@ -3,34 +3,37 @@
 > **CATATAN PENTING — DATA SIMULASI:** Seluruh data pada proyek ini merupakan **data simulasi** (nama anggota, buku, prodi, dan transaksi bersifat fiktif untuk keperluan pembelajaran Data Warehouse & OLAP — SI231133).
 
 **Kelompok:** Kelompok 5 (Studi Kasus C — Perpustakaan Kampus)  
-**Mata Kuliah / Instansi:** Data Warehouse & OLAP (SI231133) · Program Studi Sistem Informasi · Fakultas Ilmu Komputer · Universitas Pembangunan Nasional "Veteran" Jawa Timur
+**Mata Kuliah / Instansi:** Data Warehouse & OLAP (SI231133) · Program Studi Sistem Informasi · Fakultas Ilmu Komputer · Universitas Pembangunan Nasional "Veteran" Jawa Timur  
+**Repositori GitHub:** https://github.com/WaySTN/final_project_datawarehouse
 
 ### Daftar Anggota & 7 Peran Resmi Proyek DW (Kimball, Modul P12 hal. 37)
 
 | No | Nama Anggota | NPM | Peran Resmi (P12 hal. 37) | Tanggung Jawab Utama |
 |---|---|---|---|---|
-| 1 | **Wahyu Setiawan** *(Ketua)* | `23082010142` | **Project Lead** *(Ketua Proyek)* | Perencanaan tim, koordinasi RACI, pemilik (`A`) laporan validasi & *test checklist*, penyusunan laporan akhir. |
-| 2 | **Amriza Saskirana I. H. P** | `23082010096` | **ETL Developer** *(Pengembang ETL)* | `sql/30_etl.sql` (TODO-C1 *upsert* `ON DUPLICATE KEY UPDATE`), jendela *half-open* `[w_start, w_end)`, uji idempotent, workflow Apache Hop (`hop/etl_full_load.hwf`). |
-| 3 | **Tahta Kharisma Tiwi S.P** | `23082010130` | **Data Modeller** *(Pemodel Data)* | Desain star schema, grain `fact_peminjaman` (*accumulating snapshot*), *role-playing dimension* `dim_tanggal` (`99991231`), keputusan SCD Type 1 vs Type 2 (`dim_anggota`). |
+| 1 | **Wahyu Setiawan** *(Ketua)* | `23082010142` | **Project Lead & End-to-End Integrator** | Koordinasi tim dan arsitektur menyeluruh, setup lingkungan kerja serta repositori GitHub, integrasi dan troubleshooting lintas lapis (TODO-C1, TODO-C2, TODO-C3), verifikasi eksekusi fitur bonus (JWT dan Apache Hop), pemegang akuntabilitas (`A`) validasi akhir, serta penyusun utama laporan akhir. |
+| 2 | **Tahta Kharisma Tiwi S.P** | `23082010130` | **Data Modeller** *(Pemodel Data)* | Desain star schema `perpus_dw`, grain `fact_peminjaman` (*accumulating snapshot*), *role-playing dimension* `dim_tanggal` (`99991231`), keputusan SCD Type 1 vs Type 2 (`dim_anggota`). |
+| 3 | **Amriza Saskirana I. H. P** | `23082010096` | **ETL Developer** *(Pengembang ETL)* | `sql/30_etl.sql` (TODO-C1 *upsert* 12 kolom mutabel), jendela *half-open* `[w_start, w_end)`, uji idempotent, workflow Apache Hop (`hop/etl_full_load.hwf`). |
 | 4 | **Ahmad Fadhoil** | `23082010144` | **DBA / Operations** *(DBA / Operasional)* | DDL `perpus_oltp`/`perpus_dw`, akun *least privilege* (`etl_dwo` & `cube_ro`, `01_khusus_mysql8.sql`), eksekusi `hop-run` & *exit code*, konfigurasi produksi & keamanan JWT (`uji-token`). |
 | 5 | **Lingga Dwi Alfarizi** | `23082010146` | **BI / Semantic Developer** *(Pengembang BI / Semantik)* | Model semantik Cube Core (`model.yml`, TODO-C2 `persen_terlambat`), 5 operasi OLAP Playground, dan kode dashboard Chart.js (`web/config.js`, TODO-C3, filter & drill-down). |
-| 6 | **M Ahnaf Zaki** | `23082010147` | **Business Analyst** *(Analis Bisnis)* | Pemetaan *Pertanyaan Bisnis → KPI → Measure Cube → Visual* (P14 hal. 5), jawaban 4 pertanyaan bisnis berbasis angka, serta temuan & rekomendasi manajerial. |
-| 7 | **Dinda Aisa Selvira** | `23082010149` | **QA / Data Steward** *(QA / Penguji Data)* | Pengujian independen (*Separation of Duties*): rekonsiliasi `cek` BEDA → OK, validasi **V0–V5**, tabel *Cube Core Second Witness*, *Test Checklist* 6 poin (P14 hal. 19), dan audit paket `.zip`. |
+| 6 | **M Ahnaf Zaki** | `23082010147` | **Business Analyst** *(Analis Bisnis)* | Pemetaan *Pertanyaan Bisnis → KPI → Measure Cube → Visual* (P14 hal. 5), jawaban seluruh pertanyaan bisnis utama dan analisis pelengkap berbasis angka DW, serta perumusan rekomendasi manajerial. |
+| 7 | **Dinda Aisa Selvira** | `23082010149` | **QA / Data Steward** *(QA / Penguji Data)* | Pengujian independen (*Separation of Duties*): rekonsiliasi `cek` BEDA → OK, validasi **V0–V5** & saksi SCD 2, verifikasi saksi kedua Cube Core, *Test Checklist* 6 poin (P14 hal. 19), dan pengecekan kelengkapan artefak. |
 
 ### Matriks RACI Terpadu (Modul P12 hal. 38 & P14 hal. 21)
 
-| Luaran (*Deliverable*) | Lead (Wahyu) | Modeller (Tahta) | ETL Dev (Amriza) | DBA (Fadhoil) | BI Dev (Lingga) | Analyst (Zaki) | QA (Dinda) |
+| Luaran (*Deliverable*) | Lead (Wahyu) | Mod (Tahta) | ETL (Amriza) | DBA (Fadhoil) | BI (Lingga) | Anl (Zaki) | QA (Dinda) |
 |---|---|---|---|---|---|---|---|
+| Perencanaan, Arsitektur & Repo GitHub | **A/R** | C | C | C | C | C | I |
 | Daftar KPI & pertanyaan bisnis | C | C | I | I | C | **A/R** | I |
-| Desain Star Schema & keputusan SCD 2 | I | **A/R** | C | C | C | C | I |
-| DDL & akun *least privilege* (`etl_dwo`, `cube_ro`) | I | C | C | **A/R** | I | I | I |
-| ETL (TODO-C1) & Workflow Apache Hop | I | C | **A/R** | C | I | I | C |
-| Model Cube Core (TODO-C2) & 5 Operasi OLAP | I | C | I | I | **A/R** | C | C |
-| Kode Dashboard Chart.js (TODO-C3) | I | I | I | I | **A/R** | C | C |
-| Konfigurasi Produksi & Keamanan JWT | I | I | I | **A/R** | R | I | C |
-| Laporan Validasi (V0–V5, *Cube Witness*) & *Test Checklist* | **A** | C | C | C | C | C | **R** |
+| Desain Star Schema & SCD 2 | C | **A/R** | C | C | C | C | I |
+| DDL & akun *least privilege* (`etl_dwo`, `cube_ro`) | C | C | C | **A/R** | I | I | I |
+| ETL (TODO-C1) & Workflow Apache Hop | **R** | C | **A/R** | C | I | I | C |
+| Model Cube Core (TODO-C2) & 5 Operasi OLAP | **R** | C | I | I | **A/R** | C | C |
+| Kode Dashboard Chart.js (TODO-C3) | **R** | I | I | I | **A/R** | C | C |
+| Konfigurasi Produksi & Keamanan JWT | **R** | I | I | **A/R** | R | I | C |
+| Validasi V0–V5, *Cube Witness* & *Test Checklist* | **A** | C | C | C | C | C | **R** |
+| Integrasi Akhir & Laporan Proyek | **A/R** | C | C | C | C | C | C |
 
-*(Aturan RACI terpenuhi: tepat satu `A` per luaran; **Separation of Duties** terjaga karena pembuat ETL dan pengembang dashboard bukan penguji utama.)*
+*(Aturan RACI terpenuhi: tepat satu `A` per luaran; **Separation of Duties** terjaga karena pengujian independen V0–V5 dan Test Checklist 6 poin dilaksanakan oleh QA dengan akuntabilitas akhir pada Project Lead.)*
 
 ---
 
@@ -156,8 +159,9 @@ Tabel `fact_peminjaman` dirancang sebagai **accumulating snapshot fact table** d
   - November 2026 (1–15 Nov): 74 pinjam, 18 kembali, 0 terlambat (0,00%), 56 masih terbuka, denda **Rp 0**
 - **Screenshot bukti:** `screenshots/08_dashboard_drilldown.png` dan `screenshots/02_cek_terakhir_semua_ok.png`.
 
-### 3. Berapa peminjaman yang masih terbuka per 15 November 2026?
-- **Total peminjaman masih terbuka (`status_pinjam = Dipinjam`, `sk_tgl_kembali = 99991231`):** **97 peminjaman** (60 di Perpustakaan Pusat dan 37 di Ruang Baca FIK; terdiri atas 3 pinjaman September, 38 pinjaman Oktober, dan 56 pinjaman November).
+### 3. Berapa peminjaman yang masih terbuka di akhir bulan dan per 15 November 2026?
+- **Per akhir Oktober (31 Oktober 2026, pasca full load 555 transaksi):** tercatat **105 peminjaman** masih berstatus terbuka (dengan rata-rata lama pinjam `15,82 hari`).
+- **Per 15 November 2026 (`status_pinjam = Dipinjam`, `sk_tgl_kembali = 99991231`):** tersisa **97 peminjaman terbuka** (60 di Perpustakaan Pusat dan 37 di Ruang Baca FIK; terdiri atas 3 pinjaman September, 38 pinjaman Oktober, dan 56 pinjaman November).
 - **Analisis jatuh tempo per 15 November 2026:** Dari 97 peminjaman terbuka tersebut, **31 peminjaman sudah melewati tanggal jatuh tempo** (`tgl_jatuh_tempo < 2026-11-15`) dan **66 peminjaman masih dalam masa pinjam**.
 - **Screenshot bukti:** `screenshots/08_dashboard_drilldown.png` dan `screenshots/02_cek_terakhir_semua_ok.png`.
 
@@ -167,7 +171,7 @@ Tabel `fact_peminjaman` dirancang sebagai **accumulating snapshot fact table** d
 - **Screenshot bukti:** `screenshots/08_dashboard_drilldown.png` dan `screenshots/07_olap_pivot.png`.
 
 ### Analisis Pelengkap (Menjawab Poin Tambahan Panduan Halaman 8)
-- **Rata-rata lama pinjam (yang sudah kembali = 16,58 hari):** Mahasiswa **15,61 hari** (571 pinjam, 32,16% terlambat), Tendik **24,10 hari** (15 pinjam, 40,00% terlambat), dan Dosen **28,55 hari** (43 pinjam, 39,39% terlambat). Menurut subjek, terlama adalah *Manajemen & Bisnis* (18,01 hari) dan tersingkat *Teknologi* (14,44 hari).
+- **Rata-rata lama pinjam (yang sudah kembali = 16,58 hari; per 31 Okt = 15,82 hari):** Mahasiswa **15,61 hari** (571 pinjam, 32,16% terlambat), Tendik **24,10 hari** (15 pinjam, 40,00% terlambat), dan Dosen **28,55 hari** (43 pinjam, 39,39% terlambat). Menurut subjek, terlama adalah *Manajemen & Bisnis* (18,01 hari) dan tersingkat *Teknologi* (14,44 hari). Menurut program studi mahasiswa (`05_olap_slice.png`), rata-rata lama pinjam tertinggi adalah **Manajemen** (`17,02 hari`), diikuti **Akuntansi** (`15,99 hari`), **Sistem Informasi** (`15,99 hari`), **Teknik Industri** (`15,70 hari`), **Sains Data** (`15,51 hari`), **Teknik Sipil** (`14,05 hari`), dan **Informatika** (`14,05 hari`).
 - **Subjek & judul jarang dipinjam dibanding jumlah eksemplar:** Subjek **Sastra** memiliki **3 judul dengan total 13 eksemplar** (*Antologi Puisi Kampus* 4 eks, *Cerita Rakyat Jawa Timur* 4 eks, *Laskar Kata* 5 eks) dengan **0 peminjaman (rasio 0,00)**. Di luar Sastra, pemanfaatan terendah adalah *Manajemen Pemasaran* (5 pinjam / 2 eksemplar = 2,50).
 
 ---
@@ -202,7 +206,7 @@ Tingkat keterlambatan pengembalian buku tergolong tinggi (**32,8%** dari 528 pen
   - `JWT kunci salah`: **403**
   - `JWT sah` (HS256): **200**
 - Query `POST /cubejs-api/v1/load` dengan JWT dari `npm run token` berhasil `200 OK` (`jumlah_peminjaman = 629`, `persen_terlambat = 32,77%`).
-- **Screenshot bukti:** `screenshots/09_bonus_jwt_uji_token.png`. *(Konfigurasi lokal dikembalikan ke Dev Mode agar Playground dapat diperagakan pada sesi demo 10 menit.)*
+- **Screenshot bukti:** `screenshots/09_bonus_jwt_uji_token.png`. *(Konfigurasi lokal dikembalikan ke Dev Mode agar Cube Playground dan Dashboard Web tetap dapat diakses secara lokal untuk keperluan verifikasi.)*
 
 ### Bonus 2 — Workflow Apache Hop dengan *Least Privilege* & *Failure Path* (Modul P11 hal. 16–17, 34–36)
 - Dibuat project Apache Hop 2.20.0 pada folder `hop/` yang mematuhi seluruh standar Modul P11:
